@@ -30,3 +30,13 @@ See the [source review, standards and proposed Al 6063 pilot](docs/research.md).
 ## Original crack-growth work
 
 The [Fortran Paris-law calculator](paris_law.f90), [practice notebook](Fortran_practice.ipynb) and [theory notes](docs/theory_notes.md) are preserved as a separate learning exercise. The calculator evaluates da/dN = C(ΔK)^m from supplied parameters. It does not derive those parameters from micrographs.
+
+## T6A experimental example
+
+[Five TESCAN TIFFs and the measurement protocol](data/T6A/README.md) support a reproducible contrast-profile example. With dependencies installed, run:
+
+~~~sh
+python t6a_pilot.py measurements/T6A-01
+~~~
+
+Open profile.png and review.json in that new directory to inspect calibration, candidate peaks and sensitivity to line placement. The historical ImageJ transect is unknown. The example has no independently verified striation labels.
