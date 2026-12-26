@@ -1,8 +1,27 @@
-# Aluminium low-cycle fatigue fractography
+# LCF-FractoPy | Aluminium fatigue fractography
 
-Python research prototype for measuring **mean projected spacing** across a manually identified group of candidate fatigue striations on a single SEM image. It does not identify striations automatically, infer cycles or calculate da/dN.
+Review projected ridge spacing on grayscale SEM micrographs. The app proposes contrast peaks for expert review. It cannot establish striation identity, cycle count or da/dN.
 
-## Run locally
+## Start the interactive app
+
+Use Python 3.12 (tested) in a virtual environment. Run from the repository root on the feature/lcf-fractography branch.
+
+~~~sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+~~~
+
+Open the local URL printed by Streamlit. For Streamlit Community Cloud, select this repository, branch `feature/lcf-fractography` and entry file `app.py`. Keep the line_picker folder alongside app.py. A hosted instance receives uploaded files on its server. Use a local instance for confidential data. The app does not commit uploads to GitHub.
+
+1. Start with example E. The saved geometry reproduces seven exploratory peaks and six gaps averaging 1.734 µm. Use the sidebar to select any of the five T6A fields or upload a single grayscale 8- or 16-bit TIFF (16–4096 px per side, top-left orientation, square pixels).
+2. Check calibration. The examples offer a footer scale bar and metadata. Compatible 16-bit TESCAN images use tag 50431 and omit the instrument strip from analysis. For plain TIFFs enter the physical bar length in µm and its pixel length. Keep the sampling strip away from labels and footers.
+3. Drag across the field to define a strip. The gold dot marks the start. For precise placement use the coordinate controls, with x rightward, y downward and positive angles clockwise. Review the zoom and choose a window along the line. Set the strip half-width, prominence and minimum peak separation before making manual edits.
+4. Add or remove integer peak indices in the text field and press Enter. Use Restore detected peaks to discard corrections. Expand the distribution to see individual projected gaps. The sample SD reflects variation along one trace, not calibration uncertainty or specimen variability.
+5. Download the annotated PNG and profile CSV before changing the line or settings. The CSV includes all samples, automatic and selected flags, gap lengths, source SHA-256, calibration and geometry. Keep the source TIFF with each export.
+
+The [pilot protocol](data/T6A/README.md) explains the filtering and why adjacent traces matter. Detection defaults are exploratory, especially outside field E. The historical ImageJ transect remains unknown.
+
+## Manual command-line measurement
 
 Use Python 3.10+ with a desktop Matplotlib backend. Install dependencies in a virtual environment. Keep unpublished images in the ignored local_data directory.
 

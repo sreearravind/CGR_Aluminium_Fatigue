@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8">
+<style>*{margin:0}canvas{display:block;width:100%;cursor:crosshair;touch-action:none;border-radius:8px}</style>
+<canvas aria-label="Drag a sampling line across the SEM field"></canvas>
+<script>
+const c=document.querySelector("canvas"),g=c.getContext("2d"),im=new Image();
+let args, start;
+function send(type,data){parent.postMessage({isStreamlitMessage:true,type:"streamlit:"+type,...data},"*")}
+function height(){send("setFrameHeight",{height:Math.ceil(c.getBoundingClientRect().height)+2})}
+function draw(a,b){
+ if(!im.naturalWidth)return;
+ g.drawImage(im,0,0,c.width,c.height);
+ g.beginPath();g.moveTo(...a);g.lineTo(...b);
+ for(let [color,w] of [["#002638",5],["#55f2e3",2]]){
+ g.strokeStyle=color;g.lineWidth=w*c.width/c.clientWidth;g.stroke()}
+ g.fillStyle="#ffbc49";g.beginPath();g.arc(...a,4*c.width/c.clientWidth,0,Math.PI*2);g.fill()
+}
+function render(){c.width=im.width;c.height=im.height;draw(args.a,args.b);height()}
+im.onload=render;
+addEventListener("message",e=>{
+ if(e.source!==parent||e.data.type!=="streamlit:render")return;
+ args=e.data.args;if(im.src!==args.src)im.src=args.src;else if(im.complete)render()
+});
+function pos(e){let r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map((v,i)=>{
+ let n=i?c.height:c.width;return Math.min(n-1,Math.max(0,Math.floor(v*n/(i?r.height:r.width))))})}
+c.onpointerdown=e=>{start=pos(e);c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(start)draw(start,pos(e))};
+c.onpointercancel=()=>{start=null;render()};
+c.onpointerup=e=>{if(!start)return;let a=start,b=pos(e);start=null;
+ if(Math.hypot(a[0]-b[0],a[1]-b[1])>=8)send("setComponentValue",{value:{a,b,id:Date.now()},dataType:"json"});
+ else render()};
+new ResizeObserver(height).observe(c);
+send("componentReady",{apiVersion:1});
+</script>
